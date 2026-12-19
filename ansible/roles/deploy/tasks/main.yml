@@ -1,0 +1,63 @@
+- name: Bắt buộc có JWT secret
+  ansible.builtin.assert:
+    that: jwt_secret | length > 0
+    fail_msg: "Chưa đặt vault_jwt_secret trong group_vars/all/vault.yml (hoặc -e vault_jwt_secret=...)"
+
+- name: Tạo thư mục app
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: "0755"
+
+- name: Lấy source code từ GitHub
+  ansible.builtin.git:
+    repo: "{{ app_repo_url }}"
+    dest: "{{ app_dir }}"
+    version: "{{ app_repo_branch }}"
+    force: true
+  become_user: "{{ deploy_user }}"
+  register: git_result
+
+- name: Ghi file .env cho docker-compose
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ app_dir }}/.env"
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: "0600"
+  register: env_result
+
+- name: Đăng nhập Docker Hub (chế độ pull)
+  ansible.builtin.shell: echo "{{ docker_hub_token }}" | docker login -u "{{ docker_username }}" --password-stdin
+  when: deploy_mode == 'pull' and docker_hub_token | length > 0
+  no_log: true
+  changed_when: false
+
+- name: Kéo image mới (chế độ pull)
+  ansible.builtin.command: docker compose pull backend frontend
+  args:
+    chdir: "{{ app_dir }}"
+  when: deploy_mode == 'pull'
+  changed_when: true
+
+- name: Khởi động app (pull)
+  ansible.builtin.command: docker compose up -d --no-build --remove-orphans
+  args:
+    chdir: "{{ app_dir }}"
+  when: deploy_mode == 'pull'
+  changed_when: true
+
+- name: Build và khởi động app trên VPS (build) - lần đầu có thể mất 5-10 phút
+  ansible.builtin.command: docker compose up -d --build --remove-orphans
+  args:
+    chdir: "{{ app_dir }}"
+  when: deploy_mode == 'build'
+  async: 1800
+  poll: 15
+  changed_when: true
+
+- name: Dọn image cũ
+  ansible.builtin.command: docker image prune -f
+  changed_when: false

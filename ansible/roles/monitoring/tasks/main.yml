@@ -1,0 +1,25 @@
+- name: Ghi file .env cho monitoring
+  ansible.builtin.copy:
+    dest: "{{ app_dir }}/monitoring/.env"
+    content: "GRAFANA_ADMIN_PASSWORD={{ grafana_admin_password }}\n"
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: "0600"
+  when: monitoring_enabled
+
+- name: Khởi động Prometheus, Grafana và exporters
+  ansible.builtin.command: docker compose up -d --remove-orphans
+  args:
+    chdir: "{{ app_dir }}/monitoring"
+  when: monitoring_enabled
+  changed_when: true
+
+- name: Nạp lại cấu hình Prometheus
+  ansible.builtin.uri:
+    url: http://localhost:9090/-/reload
+    method: POST
+  register: prom_reload
+  retries: 5
+  delay: 5
+  until: prom_reload.status == 200
+  when: monitoring_enabled

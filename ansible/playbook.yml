@@ -1,0 +1,47 @@
+# Cài đặt VPS và deploy Todo App
+#   ansible-playbook playbook.yml                    # chạy toàn bộ
+#   ansible-playbook playbook.yml --tags deploy      # chỉ deploy lại app
+#   ansible-playbook playbook.yml --tags monitoring  # chỉ monitoring
+- name: Setup VPS and deploy MERN Todo App
+  hosts: app
+  become: true
+
+  roles:
+    - role: common
+      tags: [common]
+    - role: docker
+      tags: [docker]
+    - role: deploy
+      tags: [deploy]
+    - role: monitoring
+      tags: [monitoring]
+
+  post_tasks:
+    - name: Kiểm tra web trả về 200
+      ansible.builtin.uri:
+        url: "http://localhost:{{ app_port }}/"
+        status_code: 200
+      register: web_check
+      retries: 10
+      delay: 6
+      until: web_check.status == 200
+      tags: [deploy]
+
+    - name: Kiểm tra API health
+      ansible.builtin.uri:
+        url: "http://localhost:{{ app_port }}/api/health"
+        return_content: true
+      register: api_check
+      retries: 10
+      delay: 6
+      until: api_check.status == 200
+      tags: [deploy]
+
+    - name: Kết quả
+      ansible.builtin.debug:
+        msg:
+          - "App:        http://{{ ansible_host | default(inventory_hostname) }}"
+          - "API health: {{ api_check.content | default('n/a') }}"
+          - "Grafana:    http://{{ ansible_host | default(inventory_hostname) }}:3000"
+          - "Prometheus: http://{{ ansible_host | default(inventory_hostname) }}:9090"
+      tags: [deploy, monitoring]

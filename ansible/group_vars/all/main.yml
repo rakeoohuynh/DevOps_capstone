@@ -1,0 +1,30 @@
+# ---------- Source code ----------
+app_repo_url: https://github.com/rakeoohuynh/DevOps_capstone.git
+app_repo_branch: main          # đổi bằng: -e app_repo_branch=feature/ansible
+app_dir: /opt/todo-app
+
+# ---------- Cách deploy ----------
+# build: build image ngay trên VPS (chưa cần Docker Hub)
+# pull:  kéo image đã build sẵn từ Docker Hub (dùng với CI/CD)
+deploy_mode: build
+docker_username: local
+image_tag: latest
+
+# ---------- App ----------
+app_port: 80
+mongo_db: todoapp
+client_url: "http://{{ ansible_host | default(inventory_hostname) }}"
+
+# ---------- Secrets: đặt trong group_vars/all/vault.yml (xem vault.yml.example) ----------
+jwt_secret: "{{ vault_jwt_secret | default('') }}"
+gmail_username: "{{ vault_gmail_username | default('') }}"
+gmail_password: "{{ vault_gmail_password | default('') }}"
+grafana_admin_password: "{{ vault_grafana_admin_password | default('admin') }}"
+docker_hub_token: "{{ vault_docker_hub_token | default('') }}"
+
+# ---------- Monitoring ----------
+monitoring_enabled: true
+
+# ---------- Hệ thống ----------
+timezone: Asia/Ho_Chi_Minh
+deploy_user: ubuntu

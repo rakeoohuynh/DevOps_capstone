@@ -1,0 +1,7 @@
+# File inventory.ini được Terraform tự sinh (terraform apply).
+# Nếu tạo VPS bằng tay, copy file này thành inventory.ini và sửa IP.
+[app]
+1.2.3.4 ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/id_ed25519
+
+[app:vars]
+ansible_python_interpreter=/usr/bin/python3

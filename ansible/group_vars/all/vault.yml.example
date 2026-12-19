@@ -1,0 +1,8 @@
+# Copy thành vault.yml, điền giá trị thật rồi mã hoá:
+#   ansible-vault encrypt group_vars/all/vault.yml
+# Chạy playbook kèm: --ask-vault-pass
+vault_jwt_secret: change_me_to_a_long_random_string
+vault_gmail_username: your_email@gmail.com
+vault_gmail_password: your_gmail_app_password
+vault_grafana_admin_password: change_me
+vault_docker_hub_token: ""
