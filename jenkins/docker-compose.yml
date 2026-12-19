@@ -1,0 +1,23 @@
+# Chạy Jenkins bằng Docker (khuyên chạy trên máy cá nhân / Docker Desktop
+# vì VPS t3.micro không đủ RAM cho cả app + monitoring + Jenkins)
+#   cd jenkins && docker compose up -d --build
+#   Mở http://localhost:8080, mật khẩu ban đầu:
+#   docker exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+name: jenkins
+
+services:
+  jenkins:
+    build: .
+    container_name: jenkins
+    restart: unless-stopped
+    # root để dùng được /var/run/docker.sock (môi trường học tập)
+    user: root
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  jenkins_home:
