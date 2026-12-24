@@ -196,6 +196,34 @@ Dashboard **Todo App - Overview** được nạp sẵn vào Grafana:
 Cảnh báo Prometheus: target down, MongoDB down, CPU > 85%, RAM > 90%, disk > 85%.
 Chi tiết: [`monitoring/README.md`](monitoring/README.md).
 
+## Ảnh chạy thử
+
+Chạy trên máy cá nhân bằng Docker Desktop (localhost), không phải VPS. Số liệu "Phần cứng VPS" trong ảnh Grafana là của máy ảo Linux bên trong Docker Desktop.
+
+**Ứng dụng sau khi đăng nhập**
+
+![Ứng dụng sau khi đăng nhập](docs/screenshots/02-todo-app.png)
+
+**Trang đăng nhập**
+
+![Trang đăng nhập](docs/screenshots/01-login.png)
+
+**Các container đang chạy (kết quả `docker ps`, chỉ lọc container của dự án)**
+
+![Các container đang chạy (kết quả docker ps, chỉ lọc container của dự án)](docs/screenshots/03-docker-ps.png)
+
+**Prometheus: các nguồn số liệu**
+
+![Prometheus: các nguồn số liệu](docs/screenshots/04-prometheus-targets.png)
+
+**Prometheus: các cảnh báo**
+
+![Prometheus: các cảnh báo](docs/screenshots/05-prometheus-alerts.png)
+
+**Grafana: dashboard Todo App - Overview**
+
+![Grafana: dashboard Todo App - Overview](docs/screenshots/06-grafana-dashboard.png)
+
 ## Thay đổi so với source mẫu
 
 | File | Thay đổi | Lý do |
