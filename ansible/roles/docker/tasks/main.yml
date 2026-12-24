@@ -53,3 +53,7 @@
       }
     mode: "0644"
   notify: Restart docker
+
+# Restart ngay để container tạo ở các role sau nhận cấu hình log
+- name: Áp dụng cấu hình Docker
+  ansible.builtin.meta: flush_handlers

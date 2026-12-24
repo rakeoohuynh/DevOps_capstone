@@ -18,12 +18,12 @@
       - htop
       - unzip
       - python3-pip
+      - tzdata
     state: present
 
 - name: Đặt timezone
   community.general.timezone:
     name: "{{ timezone }}"
-  ignore_errors: true
 
 - name: Tạo swap 2GB nếu chưa có
   ansible.builtin.shell: |

@@ -9,6 +9,9 @@
 
 Cuối playbook tự kiểm tra `http://localhost/` và `/api/health` trên VPS.
 
+Đã chạy thử vào một container Ubuntu 22.04 (systemd, SSH) đóng vai VPS: cả hai chế độ `build` và `pull` đều deploy thành công
+app và monitoring. Chưa chạy trên VPS thật.
+
 ## Chuẩn bị
 
 Ansible **không chạy trực tiếp trên Windows**: dùng **WSL (Ubuntu)**.
@@ -17,6 +20,8 @@ Ansible **không chạy trực tiếp trên Windows**: dùng **WSL (Ubuntu)**.
 # Trong WSL
 sudo apt update && sudo apt install -y ansible
 cd /mnt/c/.../mern-todo-app/ansible
+# Thư mục trên /mnt/c cho mọi user ghi nên Ansible bỏ qua ansible.cfg; phải chỉ rõ (mỗi lần mở terminal mới)
+export ANSIBLE_CONFIG="$PWD/ansible.cfg"
 ansible-galaxy collection install -r requirements.yml
 
 # SSH key: copy sang WSL vì key trên ổ /mnt/c không chmod 600 được
