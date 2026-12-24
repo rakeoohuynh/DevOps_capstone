@@ -18,18 +18,18 @@ function CreateTask() {
                 Authorization: `Bearer ${userToken}`
               }
             })
+            dispatch({
+                type: "ADD_TASK",
+                payload: res.data.task
+            })
+            setTitle("")
+            setDescription("")
             //setToast(res.data)
             // showToast();
           } catch (error) {
             console.log(error);
+            window.alert("Could not add the task. Please try again.")
           }
-        dispatch({
-            type: "ADD_TASK",
-            title,
-            description
-        })
-        setTitle("")
-        setDescription("")
     }
 
     // const showToast = () => {

@@ -33,9 +33,9 @@ const addTask = async (req, res) => {
     const user = await userModel.find({_id: userId});
     const newTask = new taskModel({ title, description, completed: false, userId })
     newTask.save()
-        .then(() => {
+        .then((task) => {
             sendMail(user[0].email, "Task Added", title, description)
-            return (res.status(200).json({ message: "Task added successfully" }))
+            return (res.status(200).json({ message: "Task added successfully", task }))
         })
         .catch((error) => {
             return (
@@ -45,10 +45,15 @@ const addTask = async (req, res) => {
         )
 }
 const removeTask = (req, res) => {
-    const { id } = req.body;
-    console.log("id: ", id);
-    taskModel.findByIdAndDelete(id)
-        .then(() => res.status(200).json({ message: "Task deleted successfully" }))
+    const { id } = req.params;
+    // Lọc theo userId để user chỉ xoá được task của chính mình
+    taskModel.findOneAndDelete({ _id: id, userId: req.user.id })
+        .then((task) => {
+            if (!task) {
+                return res.status(404).json({ message: "Task not found" })
+            }
+            return res.status(200).json({ message: "Task deleted successfully" })
+        })
         .catch((error) => res.status(501).json({ message: error.message }))
 }
 

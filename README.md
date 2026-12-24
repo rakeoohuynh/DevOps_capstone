@@ -204,6 +204,7 @@ Chi tiết: [`monitoring/README.md`](monitoring/README.md).
 | `frontend/package.json` | Thêm `"proxy": "http://localhost:8000"` | Localhost dev vẫn gọi được backend |
 | `backend/server.js` | Port mặc định 8000, thêm `GET /api/health` | Khớp frontend, dùng cho healthcheck |
 | `backend/controllers/forgotPasswordController.js` | Link reset lấy từ `CLIENT_URL` | Trước đây gán cứng domain của tác giả gốc |
+| `Task.jsx`, `CreateTask.jsx`, `taskReducer.js`, `taskController.js`, `taskRoute.js` | Nút xoá gọi `DELETE /api/task/removeTask/:id`, chỉ xoá task của chính mình | Trước đây chỉ xoá trên giao diện, tải lại trang là task hiện lại |
 | `backend/package.json` | Thêm script `start` | Chạy chuẩn bằng `npm start` |
 
 ## Bảo mật

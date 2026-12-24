@@ -3,18 +3,29 @@ import moment from 'moment';
 import "./task.css";
 import { useContext } from 'react';
 import TaskContext from '../../context/TaskContext';
+import TokenContext from '../../context/TokenContext';
+import axios from "../../Axios/axios.js"
 import DeleteIcon from '@mui/icons-material/Delete';
 function Task({ task, id }) {
     const { dispatch } = useContext(TaskContext);
+    const { userToken } = useContext(TokenContext);
 
-    const handleRemove = (e) => {
+    const handleRemove = async (e) => {
         e.preventDefault();
-        
-
-        dispatch({
-            type: "REMOVE_TASK",
-            id
-        })
+        try {
+            await axios.delete(`/task/removeTask/${task._id}`, {
+                headers: {
+                    Authorization: `Bearer ${userToken}`
+                }
+            })
+            dispatch({
+                type: "REMOVE_TASK",
+                id: task._id
+            })
+        } catch (error) {
+            console.log(error);
+            window.alert("Could not delete the task. Please try again.")
+        }
     }
 
     const handleMarkDone = (e) => {
