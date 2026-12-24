@@ -3,6 +3,7 @@
 //   dockerhub  : Username with password (Docker Hub username + access token)
 //   vps-ssh    : SSH Username with private key (user ubuntu + private key của VPS)
 //   vps-host   : Secret text (IP hoặc domain của VPS)
+// Chưa có VPS thì chỉ cần "dockerhub": pipeline vẫn build + push, tự bỏ qua deploy.
 pipeline {
     agent any
 
@@ -14,12 +15,11 @@ pipeline {
     }
 
     parameters {
-        booleanParam(name: 'DEPLOY', defaultValue: true, description: 'Deploy lên VPS sau khi build')
+        booleanParam(name: 'DEPLOY', defaultValue: true, description: 'Deploy lên VPS sau khi build (tự bỏ qua nếu chưa có credential vps-host)')
     }
 
     environment {
         DOCKERHUB = credentials('dockerhub')   // tạo DOCKERHUB_USR / DOCKERHUB_PSW
-        VPS_HOST  = credentials('vps-host')
         IMAGE_TAG = "${env.GIT_COMMIT ? env.GIT_COMMIT.take(7) : env.BUILD_NUMBER}"
         BRANCH    = "${env.BRANCH_NAME ?: (env.GIT_BRANCH ?: 'main').replaceFirst(/^origin\//, '')}"
     }
@@ -29,6 +29,22 @@ pipeline {
             steps {
                 checkout scm
                 sh 'git log -1 --oneline'
+            }
+        }
+
+        stage('Check VPS config') {
+            when { expression { params.DEPLOY } }
+            steps {
+                script {
+                    try {
+                        withCredentials([string(credentialsId: 'vps-host', variable: 'CHECK_HOST')]) {
+                            env.DO_DEPLOY = 'true'
+                        }
+                    } catch (err) {
+                        env.DO_DEPLOY = 'false'
+                        echo "Bỏ qua deploy, chưa có credential vps-host: ${err.message}"
+                    }
+                }
             }
         }
 
@@ -66,7 +82,8 @@ pipeline {
         }
 
         stage('Deploy VPS') {
-            when { expression { params.DEPLOY } }
+            when { environment name: 'DO_DEPLOY', value: 'true' }
+            environment { VPS_HOST = credentials('vps-host') }
             steps {
                 sshagent(credentials: ['vps-ssh']) {
                     sh '''
@@ -84,7 +101,8 @@ EOF
         }
 
         stage('Health check') {
-            when { expression { params.DEPLOY } }
+            when { environment name: 'DO_DEPLOY', value: 'true' }
+            environment { VPS_HOST = credentials('vps-host') }
             steps {
                 sh '''
                   for i in $(seq 1 10); do
@@ -100,9 +118,8 @@ EOF
     post {
         always {
             sh 'docker logout || true'
-            sh 'docker image prune -f || true'
         }
-        success { echo "Deploy thành công: http://${env.VPS_HOST}" }
+        success { echo(env.DO_DEPLOY == 'true' ? 'Build, push và deploy thành công' : 'Build và push thành công (không deploy)') }
         failure { echo 'Pipeline thất bại, xem log các stage ở trên.' }
     }
 }

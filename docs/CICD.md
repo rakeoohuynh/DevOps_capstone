@@ -48,6 +48,8 @@ docker compose up -d --build
 docker exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
 ```
 
+Cổng 8080 đang bận thì tạo file `jenkins/.env` với `JENKINS_PORT=8081` rồi mở cổng 8081.
+
 Mở http://localhost:8080 → nhập mật khẩu → *Install suggested plugins* → tạo user admin.
 (Plugin cần cho pipeline đã được cài sẵn qua `plugins.txt`.)
 
@@ -60,6 +62,8 @@ Manage Jenkins → Credentials → System → Global → **Add Credentials**:
 | `dockerhub` | Username with password | username Docker Hub + access token |
 | `vps-ssh` | SSH Username with private key | username `ubuntu`, private key VPS |
 | `vps-host` | Secret text | IP hoặc domain VPS |
+
+Chưa có VPS thì chỉ cần `dockerhub`: pipeline vẫn build và push image, tự bỏ qua deploy.
 
 ### 3. Tạo job
 

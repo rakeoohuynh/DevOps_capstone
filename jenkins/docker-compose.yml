@@ -1,7 +1,8 @@
 # Chạy Jenkins bằng Docker (khuyên chạy trên máy cá nhân / Docker Desktop
 # vì VPS t3.micro không đủ RAM cho cả app + monitoring + Jenkins)
 #   cd jenkins && docker compose up -d --build
-#   Mở http://localhost:8080, mật khẩu ban đầu:
+#   Cổng 8080 đang bận (vd: app chạy ở 8080)? Tạo jenkins/.env với JENKINS_PORT=8081
+#   Mở http://localhost:<cổng>, mật khẩu ban đầu:
 #   docker exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
 name: jenkins
 
@@ -13,7 +14,7 @@ services:
     # root để dùng được /var/run/docker.sock (môi trường học tập)
     user: root
     ports:
-      - "8080:8080"
+      - "${JENKINS_PORT:-8080}:8080"
       - "50000:50000"
     volumes:
       - jenkins_home:/var/jenkins_home

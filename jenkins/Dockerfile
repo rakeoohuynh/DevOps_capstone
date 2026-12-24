@@ -1,5 +1,5 @@
 # Jenkins có sẵn Docker CLI + Compose để build image trong pipeline
-FROM jenkins/jenkins:lts-jdk17
+FROM jenkins/jenkins:lts-jdk21
 
 USER root
 RUN apt-get update \
