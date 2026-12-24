@@ -27,6 +27,9 @@ GitHub repo → **Settings → Secrets and variables → Actions → New reposit
 | `VPS_SSH_KEY` | **toàn bộ** nội dung private key (cả dòng BEGIN/END) |
 | `VPS_USER` | (tuỳ chọn) mặc định `ubuntu` |
 
+Chưa có VPS thì không cần khai báo các secret `VPS_*`: workflow vẫn build và push image, job deploy tự bỏ qua (skipped).
+Khi có VPS, thêm đủ `VPS_HOST` và `VPS_SSH_KEY` là deploy tự bật lại.
+
 Khi nào chạy:
 
 | Sự kiện | Build | Push | Deploy |

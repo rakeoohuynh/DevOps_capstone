@@ -2,6 +2,7 @@ name: CI/CD
 
 # - Pull request vào main: chỉ build image để kiểm tra (không push, không deploy)
 # - Push vào main: build + push Docker Hub + deploy lên VPS
+#   (chưa có secret VPS_HOST và VPS_SSH_KEY thì bỏ qua deploy)
 # - Chạy tay (Actions > CI/CD > Run workflow): chọn nhánh bất kỳ để build + push + deploy
 on:
   push:
@@ -18,6 +19,28 @@ env:
   IMAGE_TAG: ${{ github.sha }}
 
 jobs:
+  config:
+    name: Check VPS config
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.vps.outputs.deploy }}
+    steps:
+      # Không dùng được "secrets" trong "if" của job, nên kiểm tra ở đây rồi truyền qua outputs
+      - name: Kiểm tra secrets VPS
+        id: vps
+        env:
+          HAS_HOST: ${{ secrets.VPS_HOST != '' }}
+          HAS_KEY: ${{ secrets.VPS_SSH_KEY != '' }}
+        run: |
+          if [ "$HAS_HOST" != "$HAS_KEY" ]; then
+            echo "::error::Cần khai báo đủ cả VPS_HOST và VPS_SSH_KEY"
+            exit 1
+          fi
+          echo "deploy=$HAS_HOST" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_HOST" = false ]; then
+            echo "::notice::Chưa có secrets VPS nên bỏ qua bước deploy"
+          fi
+
   build:
     name: Build & push images
     runs-on: ubuntu-latest
@@ -51,8 +74,8 @@ jobs:
 
   deploy:
     name: Deploy to VPS
-    needs: build
-    if: github.event_name != 'pull_request'
+    needs: [config, build]
+    if: github.event_name != 'pull_request' && needs.config.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     environment: production
     steps:
