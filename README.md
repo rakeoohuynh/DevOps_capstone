@@ -224,6 +224,14 @@ Chạy trên máy cá nhân bằng Docker Desktop (localhost), không phải VPS
 
 ![Grafana: dashboard Todo App - Overview](docs/screenshots/06-grafana-dashboard.png)
 
+**GitHub Actions: build và push thành công, bỏ qua deploy vì chưa có VPS**
+
+![GitHub Actions: build và push thành công, bỏ qua deploy vì chưa có VPS](docs/screenshots/08-github-actions.png)
+
+**Jenkins (chạy trên localhost): build và push thành công, bỏ qua deploy vì chưa có VPS**
+
+![Jenkins (chạy trên localhost): build và push thành công, bỏ qua deploy vì chưa có VPS](docs/screenshots/07-jenkins-pipeline.png)
+
 ## Thay đổi so với source mẫu
 
 | File | Thay đổi | Lý do |
