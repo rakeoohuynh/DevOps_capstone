@@ -18,7 +18,7 @@ groups:
           summary: "MongoDB không kết nối được"
 
       - alert: HighCPU
-        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        expr: sum by (instance) (rate(node_cpu_seconds_total{mode!~"idle|iowait"}[5m])) / count by (instance) (node_cpu_seconds_total{mode="idle"}) * 100 > 85
         for: 5m
         labels:
           severity: warning
@@ -34,7 +34,7 @@ groups:
           summary: "RAM > 90% trong 5 phút"
 
       - alert: DiskAlmostFull
-        expr: (1 - node_filesystem_avail_bytes{mountpoint="/",fstype!="rootfs"} / node_filesystem_size_bytes{mountpoint="/",fstype!="rootfs"}) * 100 > 85
+        expr: max by (instance) (1 - node_filesystem_avail_bytes{mountpoint=~"/|/var/lib",fstype!="rootfs"} / node_filesystem_size_bytes{mountpoint=~"/|/var/lib",fstype!="rootfs"}) * 100 > 85
         for: 10m
         labels:
           severity: warning

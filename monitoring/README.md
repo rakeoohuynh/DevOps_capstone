@@ -24,5 +24,5 @@ GRAFANA_ADMIN_PASSWORD=matkhau docker compose up -d
 Muốn thêm dashboard cộng đồng: Grafana → Dashboards → New → Import, nhập ID
 `1860` (Node Exporter Full), `14282` (cAdvisor), `2583` (MongoDB).
 
-> node-exporter và cAdvisor cần Linux (VPS). Trên Docker Desktop Windows có thể báo lỗi mount; khi đó chỉ chạy
-> `docker compose up -d prometheus grafana mongodb-exporter` để thử.
+> Đã chạy thử trên Docker Desktop (Windows). Khi đó số liệu "phần cứng" là của máy ảo Linux bên trong Docker Desktop,
+> không phải của Windows. Trên VPS Linux thì là số liệu thật của VPS.
